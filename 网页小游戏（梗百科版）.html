@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>梗知识知识问答</title>
+    <style>
+        body {
+            background: linear-gradient(120deg, #f0f8ff 0%, #a1c4fd 100%);
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background: #fff;
+            padding: 32px 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            margin-top: 60px;
+            width: 350px;
+            text-align: center;
+        }
+        h1 {
+            color: #0782ee;
+            margin-bottom: 18px;
+        }
+        .score {
+            font-size: 16px;
+            color: #0782ee;
+            margin-bottom: 10px;
+        }
+        .question {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            padding: 10px 0;
+            border: none;
+            border-radius: 6px;
+            background: #a1c4fd;
+            color: #222;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-btn:hover {
+            background: #0782ee;
+            color: #fff;
+        }
+        .result {
+            margin-top: 18px;
+            font-size: 18px;
+            color: #0782ee;
+        }
+        .restart-btn {
+            margin-top: 20px;
+            padding: 8px 24px;
+            background: #0782ee;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .restart-btn:hover {
+            background: #005bb5;
+        }
+        .rank-container {
+            margin-top: 30px;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 18px 10px;
+            box-shadow: 0 2px 8px rgba(7,130,238,0.06);
+        }
+        .rank-title {
+            color: #0782ee;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .rank-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 15px;
+        }
+        .rank-list li {
+            margin-bottom: 4px;
+        }
+        .timer {
+            color: #ff5722;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>梗知识问答</h1>
+        <div class="score" id="score"></div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="result" id="result"></div>
+        <button class="restart-btn" id="restart" style="display:none;">再TM来一次</button>
+    </div>
+    <div class="rank-container">
+        <div class="rank-title">排行榜（最高分）</div>
+        <ol class="rank-list" id="rankList"></ol>
+    </div>
+    <script>
+        const questions = [
+            {
+                question: "谢帝谢帝我要迪士尼出自哪？",
+                options: ["新人rapper诺米", "新人run", "迪士尼", "鲨jiba鱼——提莫"],
+                answer: 0
+            },
+            {
+                question: "“大香蕉”出自外网哪个梗？",
+                options: ["致敬科林的熊", "POG", "番茄酱", "timmy"],
+                answer: 0
+            },
+            {
+                question: "“我~更~喜~欢~你！”原版出自哪个国家？",
+                options: ["英国", "韩国", "美国の狗", "朝鲜"],
+                answer: 2
+            },
+            {
+                question: "“Tralalero Tralala”中文名是什么？",
+                options: ["猴蕉", "鳄型轰炸鸡", "耐克鲨鱼", "通哥"],
+                answer: 2
+            },
+            {
+                question: "“一勺料汁”这个梗出自哪首歌？",
+                options: ["苹果香", "天真的橡皮", "恭喜发财", "大风吹"],
+                answer: 1
+            },
+            {
+                question: "“刚买的飞机被打了”改编自哪首歌？",
+                options: ["印度の小曲", "我·更·喜·欢·你", "起飞の小曲", "我在东北玩泥巴"],
+                answer: 0
+            },
+            {
+                question: "“凋零骷髅刷煤”出自哪里？",
+                options: ["Terraria", "Minecraft", "Pixel factory", "中国褐煤行业发展趋势分析与投资研究报告"],
+                answer: 0
+            },
+            {
+                question: "“非常美味 谢谢你们”出自哪部番？",
+                options: ["In The End", "孟子的狗", "Girls Band Cry", "Unsdf ggB video"],
+                answer: 2
+            },
+            {
+                question: "“邓超out”出自哪里？",
+                options: ["奔跑吧少年第一季", "奔跑吧兄弟第三季", "奔跑吧兄弟第二季", "奔跑吧兄弟第一季"],
+                answer: 3
+            },
+            {
+                question: "“哈基米”原指什么？",
+                options: ["小猫", "可爱", "蜂蜜", "速度"],
+                answer: 2
+            },
+            {
+                question: "“DJ猫”可以运用在哪些地方？",
+                options: ["五一放假的我", "上厕所时的我", "上学时的我", "睡觉时的我"],
+                answer: 0
+            },
+            {
+                question: "“出生の鼠鼠”配乐是哪首？",
+                options: ["Cotton Eye joe", "Co Go to", "Ma Vie En Rose", "The Final Countdown"],
+                answer: 0
+            },
+            {
+                question: "“欧多桑”出自哪里？",
+                options: ["双枪李向阳", "潜伏", "亮剑", "叶问"],
+                answer: 3
+            },
+            {
+                question: "听不清楚...",
+                options: ["该罚", "该死", "咋地", "阿玛憋拉斯"],
+                answer: 0
+            },
+            {
+                question: "“想要我的黄金吗？那就出海寻找吧，我把价值两亿的黄金都放在那里了---张美兰”出自哪个梗？",
+                options: ["越南海贼王", "GGB", "PPTyou", "Practice cooking more"],
+                answer: 0
+            }
+        ];
+
+        let shuffledQuestions = [];
+        let current = 0;
+        let score = 0;
+        let startTime = 0;
+        let timerInterval = null;
+        let usedTime = 0; // 单位：秒
+
+        function showScore() {
+            document.getElementById('score').textContent = `当前得分：${score}`;
+        }
+
+        // 计时显示
+        function showTimer() {
+            let timerDiv = document.getElementById('timer');
+            if (!timerDiv) {
+                timerDiv = document.createElement('div');
+                timerDiv.id = 'timer';
+                timerDiv.className = 'timer';
+                timerDiv.style = 'color:#ff5722;font-size:16px;margin-bottom:10px;';
+                document.querySelector('.score').after(timerDiv);
+            }
+            timerDiv.textContent = `用时：${usedTime} 秒`;
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            usedTime = 0;
+            showTimer();
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                usedTime = Math.floor((Date.now() - startTime) / 1000);
+                showTimer();
+            }, 500);
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            usedTime = Math.floor((Date.now() - startTime) / 1000);
+            showTimer();
+        }
+
+        function showQuestion() {
+            showScore();
+            showTimer();
+            document.getElementById('result').textContent = '';
+            document.getElementById('restart').style.display = 'none';
+            const q = shuffledQuestions[current];
+            document.getElementById('question').textContent = `第${current+1}题：${q.question}`;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx) {
+            const q = shuffledQuestions[current];
+            if (idx === q.answer) {
+                score++;
+                document.getElementById('result').textContent = '答对了！';
+            } else {
+                document.getElementById('result').textContent = `答错了，正确答案是：${q.options[q.answer]}`;
+            }
+            showScore();
+            setTimeout(() => {
+                current++;
+                if (current < shuffledQuestions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1000);
+        }
+
+        function showResult() {
+            stopTimer();
+            document.getElementById('question').textContent = '游戏结束！';
+            document.getElementById('options').innerHTML = '';
+            document.getElementById('result').textContent = `你的得分：${score} / ${shuffledQuestions.length}，用时：${usedTime} 秒`;
+            document.getElementById('restart').style.display = 'inline-block';
+            updateRank(score, usedTime);
+        }
+
+        document.getElementById('restart').onclick = function() {
+            startGame();
+        };
+
+        // 排行榜功能
+        function updateRank(newScore, timeUsed) {
+            let rank = JSON.parse(localStorage.getItem('quizRank') || '[]');
+            let name = prompt('请输入你的名字（最多6字）：', '同学');
+            if (!name) name = '同学';
+            name = name.slice(0, 6);
+            rank.push({ name, score: newScore, time: timeUsed });
+            // 先按分数降序，再按用时升序
+            rank.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.time - b.time;
+            });
+            rank = rank.slice(0, 10); // 只保留前10名
+            localStorage.setItem('quizRank', JSON.stringify(rank));
+            renderRank();
+        }
+
+        function renderRank() {
+            let rank = JSON.parse(localStorage.getItem('quizRank') || '[]');
+            const list = document.getElementById('rankList');
+            list.innerHTML = '';
+            if (rank.length === 0) {
+                list.innerHTML = '<li>暂无记录</li>';
+                return;
+            }
+            rank.forEach((item, idx) => {
+                const li = document.createElement('li');
+                li.textContent = `${item.name}：${item.score}分，用时${item.time}秒`;
+                list.appendChild(li);
+            });
+        }
+
+        // 随机抽取15道题
+        function getRandomQuestions(bank, count) {
+            const arr = bank.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr.slice(0, count);
+        }
+
+        function startGame() {
+            shuffledQuestions = getRandomQuestions(questions, 15); // 随机抽取15题
+            current = 0;
+            score = 0;
+            startTimer();
+            showQuestion();
+        }      
+
+        // 初始化
+        renderRank();
+        startGame();
+    </script>
+</body>
+</html>

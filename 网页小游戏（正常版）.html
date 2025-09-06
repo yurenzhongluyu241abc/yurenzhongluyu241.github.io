@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>“学习知识问答小游戏”</title>
+    <style>
+        body {
+            background: linear-gradient(120deg, #f0f8ff 0%, #a1c4fd 100%);
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background: #fff;
+            padding: 32px 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            margin-top: 60px;
+            width: 350px;
+            text-align: center;
+        }
+        h1 {
+            color: #0782ee;
+            margin-bottom: 18px;
+        }
+        .score {
+            font-size: 16px;
+            color: #0782ee;
+            margin-bottom: 10px;
+        }
+        .question {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            padding: 10px 0;
+            border: none;
+            border-radius: 6px;
+            background: #a1c4fd;
+            color: #222;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-btn:hover {
+            background: #0782ee;
+            color: #fff;
+        }
+        .result {
+            margin-top: 18px;
+            font-size: 18px;
+            color: #0782ee;
+        }
+        .restart-btn {
+            margin-top: 20px;
+            padding: 8px 24px;
+            background: #0782ee;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .restart-btn:hover {
+            background: #005bb5;
+        }
+        .rank-container {
+            margin-top: 30px;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 18px 10px;
+            box-shadow: 0 2px 8px rgba(7,130,238,0.06);
+        }
+        .rank-title {
+            color: #0782ee;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .rank-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 15px;
+        }
+        .rank-list li {
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>真·学习知识问答</h1>
+        <div class="score" id="score"></div>
+        <div class="timer" id="timer" style="color:#ff5722;font-size:16px;margin-bottom:10px;"></div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="result" id="result"></div>
+        <button class="restart-btn" id="restart" style="display:none;">再~玩一次嘛</button>
+    </div>
+    <div class="rank-container">
+        <div class="rank-title">排行榜（最高分）</div>
+        <ol class="rank-list" id="rankList"></ol>
+    </div>
+    <script>
+        // 题库：可自行扩展
+        const questionBank = [
+            {
+                question: "地球上最大的动物是什么？",
+                options: ["大象", "蓝鲸", "长颈鹿", "鲨鱼"],
+                answer: 1
+            },
+            {
+                question: "“三人行，必有我师焉”是谁说的？",
+                options: ["孔子", "孟子", "老子", "庄子"],
+                answer: 0
+            },
+            {
+                question: "日本什么时候投降的（正式签字）？",
+                options: ["1945年9月2日", "1945年6月30日", "1945年6月7日", "1945年8月15日"],
+                answer: 0
+            },
+            {
+                question: "太阳系中距离太阳最近的行星是？",
+                options: ["地球", "金星", "水星", "火星"],
+                answer: 2
+            },
+            {
+                question: "中国的传统节日中，哪个节日是为了纪念屈原？",
+                options: ["中秋节", "端午节", "清明节", "春节"],
+                answer: 1
+            },
+            {
+                question: "世界上最大的沙漠是？",
+                options: ["撒哈拉沙漠", "阿拉伯沙漠", "戈壁沙漠", "塔克拉玛干沙漠"],
+                answer: 0
+            },
+            {
+                question: "温带海洋性气候主要分布在哪里？",
+                options: ["北美内陆", "地中海岸", "亚欧东部", "欧洲西部"],
+                answer: 3
+            },
+            {
+                question: "“第二次鸦片战争”是由哪国发起的？",
+                options: ["英法", "美国", "日本", "加拿大"],
+                answer: 2
+            },
+            {
+                question: "“辛丑条约”在哪年签定？",
+                options: ["1902", "1900", "1898", "1901"],
+                answer: 3
+            },
+            {
+                question: "世界上最长的河流是？",
+                options: ["长江", "亚马逊河", "尼罗河", "密西西比河"],
+                answer: 2
+            },
+            {
+                question: "“巨幼红细胞贫血”是缺什么维生素了？",
+                options: ["维生素A", "维生素B1", "维生素B9", "维生素D"],
+                answer: 2
+            },
+            {
+                question: "水的化学式是？",
+                options: ["H2O", "CO2", "O2", "NaCl"],
+                answer: 0
+            },
+            {
+                question: "“四大发明”不包括以下哪项？",
+                options: ["指南针", "火药", "印刷术", "算盘"],
+                answer: 3
+            },
+            {
+                question: "“厌食”是缺什么无机盐了？",
+                options: ["含钙", "含磷", "含铁", "含锌"],
+                answer: 1
+            },
+            {
+                question: "中国古代科举考试的最高级别是？",
+                options: ["举人", "进士", "秀才", "状元"],
+                answer: 3
+            },
+            {
+                question: "世界上最高的山峰是？",
+                options: ["珠穆朗玛峰", "乔戈里峰", "干城章嘉峰", "洛子峰"],
+                answer: 0
+            },
+            {
+                question: "“一带一路”中的“带”指的是？",
+                options: ["海上丝绸之路", "陆上丝绸之路", "经济带", "文化带"],
+                answer: 2
+            },
+            {
+                question: "下列哪个是哺乳动物？",
+                options: ["青蛙", "鲸鱼", "乌龟", "麻雀"],
+                answer: 1
+            },
+            {
+                question: "药物从肺动脉注射进体内，最先会经过心脏哪个腔室？",
+                options: ["左心房", "右心房", "左心室", "右心室"],
+                answer: 0
+            },
+            {
+                question: "中国国旗有几颗五角星？",
+                options: ["3", "4", "5", "6"],
+                answer: 2
+            }
+        ];
+
+        // 随机抽取10道题
+        function getRandomQuestions(bank, count) {
+            const arr = bank.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr.slice(0, count);
+        }
+
+        let shuffledQuestions = [];
+        let current = 0;
+        let score = 0;
+        let startTime = 0;
+        let timerInterval = null;
+        let usedTime = 0; // 单位：秒
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showScore() {
+            document.getElementById('score').textContent = `当前得分：${score}`;
+        }
+
+        function showTimer() {
+            const timerDiv = document.getElementById('timer');
+            timerDiv.textContent = `用时：${usedTime} 秒`;
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            usedTime = 0;
+            showTimer();
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                usedTime = Math.floor((Date.now() - startTime) / 1000);
+                showTimer();
+            }, 500);
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            usedTime = Math.floor((Date.now() - startTime) / 1000);
+            showTimer();
+        }
+
+        function showQuestion() {
+            showScore();
+            showTimer();
+            document.getElementById('result').textContent = '';
+            document.getElementById('restart').style.display = 'none';
+            const q = shuffledQuestions[current];
+            document.getElementById('question').textContent = `第${current+1}题：${q.question}`;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx) {
+            const q = shuffledQuestions[current];
+            if (idx === q.answer) {
+                score++;
+                document.getElementById('result').textContent = '答对了！';
+            } else {
+                document.getElementById('result').textContent = `答错了，正确答案是：${q.options[q.answer]}`;
+            }
+            showScore();
+            setTimeout(() => {
+                current++;
+                if (current < shuffledQuestions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1000);
+        }
+
+        function showResult() {
+            stopTimer();
+            document.getElementById('question').textContent = '游戏结束！';
+            document.getElementById('options').innerHTML = '';
+            document.getElementById('result').textContent = `你的得分：${score} / ${shuffledQuestions.length}，用时：${usedTime} 秒`;
+            document.getElementById('restart').style.display = 'inline-block';
+            updateRank(score, usedTime);
+        }
+
+        document.getElementById('restart').onclick = function() {
+            startGame();
+        };
+
+        // 排行榜功能
+        function updateRank(newScore, timeUsed) {
+            let rank = JSON.parse(localStorage.getItem('quizRank') || '[]');
+            let name = prompt('请输入你的名字（最多6字）：', '同学');
+            if (!name) name = '同学';
+            name = name.slice(0, 6);
+            rank.push({ name, score: newScore, time: timeUsed });
+            // 先按分数降序，再按用时升序
+            rank.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.time - b.time;
+            });
+            rank = rank.slice(0, 5); // 只保留前5名
+            localStorage.setItem('quizRank', JSON.stringify(rank));
+            renderRank();
+        }
+
+        function renderRank() {
+            let rank = JSON.parse(localStorage.getItem('quizRank') || '[]');
+            const list = document.getElementById('rankList');
+            list.innerHTML = '';
+            if (rank.length === 0) {
+                list.innerHTML = '<li>暂无记录</li>';
+                return;
+            }
+            rank.forEach((item, idx) => {
+                const li = document.createElement('li');
+                li.textContent = `${item.name}：${item.score}分，用时${item.time}秒`;
+                list.appendChild(li);
+            });
+        }
+        function startGame() {
+            shuffledQuestions = getRandomQuestions(questionBank, 15); // 从题库随机抽取15题
+            current = 0;
+            score = 0;
+            startTimer();
+            showQuestion();
+        }
+
+        // 初始化
+        renderRank();
+        startGame();
+    </script>
+</body>
+</html>

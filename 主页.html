@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级网站首页</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* 通用样式 */
+        body {
+            font-family: 'Segoe UI', '微软雅黑', Arial, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #fff 100%);
+            margin: 0;
+            padding: 0;
+            color: #222;
+        }
+
+        header {
+            background: #4f8cff;
+            color: #fff;
+            padding: 30px 0 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(79,140,255,0.1);
+        }
+
+        header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+            letter-spacing: 2px;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: inline-flex;
+            gap: 30px;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.1em;
+            padding: 6px 18px;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+
+        nav a:hover {
+            background: #2563eb;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(79,140,255,0.08);
+            padding: 40px 30px 30px 30px;
+        }
+
+        section {
+            margin-bottom: 36px;
+        }
+
+        section h2 {
+            color: #2563eb;
+            margin-bottom: 12px;
+            font-size: 1.5em;
+            border-left: 4px solid #4f8cff;
+            padding-left: 10px;
+        }
+
+        section p, section li {
+            font-size: 1.1em;
+            line-height: 1.7;
+        }
+
+        footer {
+            background: #f1f5fa;
+            color: #888;
+            text-align: center;
+            padding: 18px 0;
+            font-size: 1em;
+            border-top: 1px solid #e0e7ff;
+            margin-top: 40px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            main {
+                padding: 18px 6px;
+            }
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>欢迎来到我们的班级网站</h1>
+        <nav>
+            <ul>
+                <li><a href="关于我们.html">关于我们</a></li>
+                <li><a href="网页小游戏（正常版）.html">小游戏（正常）</a></li>
+                <li><a href="网页小游戏（梗百科版）.html">小游戏（抽象）</a></li>
+                <li><a href="梗.html">班梗</a></li>
+                <li><a href="站外.html">站外工具</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section id="about">
+            <h2>关于我们</h2>
+            <p>我们是一个“充满活力”和“创造力”的班级，致力于“学习”和成长。</p>
+            <li><a href="241简介.html">简介</a></li>
+            <li><a href="站外.html">（站外工具）</a></li>
+        </section>
+        
+        <section id="activities">
+            <h2>活动</h2>
+            <p>学习，学习，学习</p>
+        </section>
+        
+        <section id="contact">
+            <h2>联系我们</h2>
+            <p>如需更多信息，请通过企鹅群和我们联系。</p>
+            <p>TWT工作室提供后续开发</p>
+        </section>
+
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 241班委会保留所有权利.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
